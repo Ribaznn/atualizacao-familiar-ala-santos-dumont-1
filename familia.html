@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Atualização Familiar — Ala Santos Dumont 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="tema.css">
+<style>
+  .dist-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--chip); border: 1px solid var(--border); margin: 0 0 14px; }
+  .conta { font-size: 13px; color: var(--muted); margin: -6px 0 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar"><span class="onde" id="onde">Atualização Familiar</span></nav>
+  <img class="logo-igreja" src="img/logo-igreja.svg" alt="A Igreja de Jesus Cristo dos Santos dos Últimos Dias">
+  <p class="eyebrow" data-eb></p>
+  <h1>Atualização Familiar</h1>
+  <div id="distTag"></div>
+  <p class="sub" id="intro">Ajude a ala a cuidar melhor da sua família. São até 7 tópicos curtos; leva uns 10 minutos. Suas respostas ficam salvas neste aparelho até você enviar.</p>
+  <p class="aviso teste" data-aviso-teste hidden><b>Modo de teste:</b> a planilha ainda não foi ligada. Nada é gravado.</p>
+
+  <div class="progresso" id="progresso">
+    <div class="barra"><i id="barra"></i></div>
+    <div class="legenda"><span id="pLabel"></span><b id="pNome"></b></div>
+  </div>
+
+  <form id="form" novalidate>
+  <div class="passos">
+
+    <!-- 1. Responsável -->
+    <section class="passo card" data-passo="voce">
+      <div class="passo-titulo"><span class="passo-num">1</span><div><h2>Seus dados</h2><p>Quem está preenchendo, como responsável pelo lar.</p></div></div>
+      <div class="campo" id="campoDistrito" hidden><span class="rot">Seu distrito</span>
+        <select id="distrito" data-obrig><option value="">Escolha…</option></select>
+        <span class="erro-msg">Escolha o seu distrito.</span></div>
+      <div class="campo"><label for="rNome">Nome completo</label>
+        <input id="rNome" type="text" autocomplete="name" autocapitalize="words" data-obrig><span class="erro-msg">Escreva seu nome completo.</span></div>
+      <div class="campo"><label for="rNasc">Data de nascimento</label>
+        <input id="rNasc" type="date" min="1900-01-01" data-obrig><span class="erro-msg">Informe uma data de nascimento válida.</span></div>
+      <div class="campo"><span class="rot">Estado civil</span>
+        <div id="civil"></div><span class="erro-msg">Escolha o estado civil.</span></div>
+      <div class="campo"><label for="rTel">Telefone / WhatsApp <span class="opc">(opcional)</span></label>
+        <input id="rTel" type="tel" autocomplete="tel" inputmode="tel" placeholder="(79) 9 0000-0000"></div>
+    </section>
+
+    <!-- 2. Cônjuge -->
+    <section class="passo card" data-passo="conjuge" hidden>
+      <div class="passo-titulo"><span class="passo-num">2</span><div><h2>Cônjuge</h2><p>Dados da sua esposa ou do seu esposo.</p></div></div>
+      <div class="campo"><label for="cNome">Nome completo do cônjuge</label>
+        <input id="cNome" type="text" autocapitalize="words" data-obrig><span class="erro-msg">Escreva o nome completo.</span></div>
+      <div class="campo"><label for="cNasc">Data de nascimento</label>
+        <input id="cNasc" type="date" min="1900-01-01" data-obrig><span class="erro-msg">Informe uma data válida.</span></div>
+    </section>
+
+    <!-- 3. Filhos -->
+    <section class="passo card" data-passo="filhos" hidden>
+      <div class="passo-titulo"><span class="passo-num">3</span><div><h2>Filhos</h2><p>Nome completo e data de nascimento de cada filho.</p></div></div>
+      <div class="campo"><span class="rot">Você tem filhos?</span><div id="temFilhos"></div><span class="erro-msg">Responda sim ou não.</span></div>
+      <div id="blocoFilhos" hidden>
+        <div id="filhos" class="lista-itens"></div>
+        <button type="button" class="btn add" id="addFilho">+ Adicionar filho</button>
+      </div>
+    </section>
+
+    <!-- 4. Moradores -->
+    <section class="passo card" data-passo="moradores" hidden>
+      <div class="passo-titulo"><span class="passo-num">4</span><div><h2>Quem mora no lar</h2><p>Todas as pessoas que vivem na mesma casa que você.</p></div></div>
+      <div class="campo"><label for="qtd">Quantas pessoas residem no lar, contando com você?</label>
+        <input id="qtd" type="number" inputmode="numeric" min="1" max="30" data-obrig style="max-width:140px"><span class="erro-msg">Informe quantas pessoas moram no lar.</span></div>
+      <div class="campo"><span class="rot">Mora alguém que não seja o cônjuge ou os filhos?</span>
+        <p class="ajuda">Por exemplo: pais, sogros, netos, sobrinhos, outros parentes ou amigos.</p>
+        <div id="temOutros"></div><span class="erro-msg">Responda sim ou não.</span></div>
+      <div id="blocoOutros" hidden>
+        <div id="outros" class="lista-itens"></div>
+        <button type="button" class="btn add" id="addOutro">+ Adicionar morador</button>
+      </div>
+    </section>
+
+    <!-- 5. Saúde -->
+    <section class="passo card" data-passo="saude" hidden>
+      <div class="passo-titulo"><span class="passo-num">5</span><div><h2>Saúde</h2><p>Deficiência, comorbidade ou espectro (por exemplo, autismo/TEA).</p></div></div>
+      <div class="campo"><span class="rot">Algum membro do lar possui deficiência, comorbidade ou espectro?</span><div id="temSaude"></div><span class="erro-msg">Responda sim ou não.</span></div>
+      <div id="blocoSaude" hidden>
+        <div id="saude" class="lista-itens"></div>
+        <button type="button" class="btn add" id="addSaude">+ Adicionar outra pessoa</button>
+      </div>
+    </section>
+
+    <!-- 6. Medicações -->
+    <section class="passo card" data-passo="remedios" hidden>
+      <div class="passo-titulo"><span class="passo-num">6</span><div><h2>Medicações</h2><p>Remédios de uso contínuo de qualquer pessoa do lar.</p></div></div>
+      <div class="campo"><span class="rot">Alguém do lar faz uso de alguma medicação?</span><div id="temRemedio"></div><span class="erro-msg">Responda sim ou não.</span></div>
+      <div id="blocoRemedio" hidden>
+        <p class="ajuda" style="font-size:13px;color:var(--muted)">Coloque um remédio por vez, com a dosagem em mg e como é usado no dia.</p>
+        <div id="remedios" class="lista-itens"></div>
+        <button type="button" class="btn add" id="addRemedio">+ Adicionar outro remédio</button>
+      </div>
+    </section>
+
+    <!-- 7. Revisão -->
+    <section class="passo" data-passo="revisao" hidden>
+      <div class="card">
+        <div class="passo-titulo"><span class="passo-num">7</span><div><h2>Confira e envie</h2><p>Veja se está tudo certo. Toque em “Editar” para corrigir um tópico.</p></div></div>
+        <div class="revisao" id="revisao"></div>
+      </div>
+      <div class="campo">
+        <label class="consent"><input type="checkbox" id="ok" data-obrig><span>Autorizo a <b>Ala Santos Dumont 1</b> a guardar estas informações, inclusive as de saúde, para o cuidado da minha família pelos líderes do meu distrito. Elas não serão compartilhadas fora da ala.</span></label>
+        <span class="erro-msg">Marque a autorização para poder enviar.</span>
+      </div>
+      <input class="hp" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="aviso erro" id="erro" hidden></p>
+    </section>
+
+    <!-- Concluído -->
+    <section class="passo card feito" data-passo="fim" hidden>
+      <div class="check" id="check" aria-hidden="true">✓</div>
+      <h2>Obrigado!</h2>
+      <p style="color:var(--muted)">A atualização da sua família foi enviada ao líder do seu distrito.</p>
+      <p style="color:var(--muted);margin:0">Se precisar corrigir algo, é só preencher o formulário de novo pelo mesmo link.</p>
+    </section>
+
+  </div>
+  <div class="navega" id="navega">
+    <button type="button" class="btn" id="voltar">← Voltar</button>
+    <button type="submit" class="btn primary" id="seguir">Continuar →</button>
+  </div>
+  </form>
+  <datalist id="pessoas"></datalist>
+</div>
+
+<script src="distritos.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const { $, $$, esc, dataBR, lista, validar, enviar, opcoesHTML, escolhido } = App;
+  App.cabecalho();
+
+  // ---- Distrito e líder pelo link ----
+  const qs = new URLSearchParams(location.search);
+  let distId = qs.get('d');
+  const lider = (qs.get('l') || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+  const liderNome = (qs.get('n') || '').replace(/[<>"]/g, '').slice(0, 40);
+  if (!App.distrito(distId)) {
+    distId = '';
+    $('#campoDistrito').hidden = false;
+    $('#distrito').innerHTML += DISTRITOS.map(d => '<option value="' + d.id + '">' + d.codigo + ' — ' + esc(d.nome) + '</option>').join('');
+  } else {
+    const d = App.distrito(distId);
+    $('#distTag').innerHTML = '<span class="dist-tag"><i class="dot" style="--dc:' + d.cor + '"></i>Distrito ' + d.codigo + ' — ' + esc(d.nome) + (liderNome ? ' · líder ' + esc(liderNome) : '') + '</span>';
+    $('#distrito').removeAttribute('data-obrig');
+  }
+  const distAtual = () => distId || $('#distrito').value;
+
+  // ---- Opções ----
+  const CIVIL = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)'];
+  $('#civil').innerHTML = opcoesHTML('civil', CIVIL, true);
+  $('#temFilhos').innerHTML = opcoesHTML('temFilhos', ['Sim', 'Não'], true);
+  $('#temOutros').innerHTML = opcoesHTML('temOutros', ['Sim', 'Não'], true);
+  $('#temSaude').innerHTML = opcoesHTML('temSaude', ['Sim', 'Não'], true);
+  $('#temRemedio').innerHTML = opcoesHTML('temRemedio', ['Sim', 'Não'], true);
+
+  // ---- Listas ----
+  const campo = (rot, html, erro) => '<div class="campo"><label>' + rot + '</label>' + html + (erro ? '<span class="erro-msg">' + erro + '</span>' : '') + '</div>';
+  const filhos = lista({ caixa: $('#filhos'), botao: $('#addFilho'), titulo: 'Filho', aoMudar: salvar,
+    modelo: n => campo('Nome completo', '<input type="text" data-k="nome" autocapitalize="words" data-obrig>', 'Escreva o nome completo.') +
+      '<div class="linha2">' + campo('Data de nascimento', '<input type="date" data-k="nascimento" min="1900-01-01" data-obrig>', 'Informe uma data válida.') +
+      campo('Mora no lar?', '<select data-k="moraNoLar" data-obrig><option value="">Escolha…</option><option>Sim</option><option>Não</option></select>', 'Escolha sim ou não.') + '</div>' });
+  const outros = lista({ caixa: $('#outros'), botao: $('#addOutro'), titulo: 'Morador', aoMudar: salvar,
+    modelo: () => campo('Nome completo', '<input type="text" data-k="nome" autocapitalize="words" data-obrig>', 'Escreva o nome completo.') +
+      '<div class="linha2">' + campo('Parentesco / relação', '<input type="text" data-k="relacao" placeholder="Ex.: mãe, sogro, neto" data-obrig>', 'Informe a relação com a família.') +
+      campo('Data de nascimento', '<input type="date" data-k="nascimento" min="1900-01-01" data-obrig>', 'Informe uma data válida.') + '</div>' });
+  const saude = lista({ caixa: $('#saude'), botao: $('#addSaude'), titulo: 'Pessoa', aoMudar: salvar,
+    modelo: () => campo('Quem?', '<input type="text" data-k="pessoa" list="pessoas" autocapitalize="words" placeholder="Nome da pessoa" data-obrig>', 'Escreva o nome da pessoa.') +
+      campo('Deficiência, comorbidade ou espectro', '<input type="text" data-k="condicao" placeholder="Ex.: diabetes tipo 2, TEA nível 1, deficiência auditiva" data-obrig>', 'Informe qual é a condição.') +
+      campo('Explique com detalhes', '<textarea data-k="detalhes" placeholder="Desde quando, como afeta o dia a dia, cuidados necessários, acompanhamento médico…" data-obrig></textarea>', 'Explique com detalhes.') });
+  const remedios = lista({ caixa: $('#remedios'), botao: $('#addRemedio'), titulo: 'Remédio', aoMudar: salvar,
+    modelo: () => campo('Quem usa?', '<input type="text" data-k="pessoa" list="pessoas" autocapitalize="words" placeholder="Nome da pessoa" data-obrig>', 'Escreva o nome da pessoa.') +
+      '<div class="linha2">' + campo('Nome do remédio', '<input type="text" data-k="medicamento" placeholder="Ex.: Losartana" data-obrig>', 'Escreva o nome do remédio.') +
+      campo('Dosagem (mg)', '<input type="text" data-k="dosagem" inputmode="decimal" placeholder="Ex.: 50 mg" data-obrig>', 'Informe a dosagem.') + '</div>' +
+      campo('Uso diário', '<input type="text" data-k="uso" placeholder="Ex.: 1 comprimido às 8h e 1 às 20h" data-obrig>', 'Explique como é usado no dia.') });
+
+  // Sim/Não abre e fecha a lista
+  function ligarSimNao(nome, bloco, ls) {
+    document.addEventListener('change', e => {
+      if (e.target.name !== nome) return;
+      const sim = escolhido(nome) === 'Sim';
+      if (sim) ls.garantirUm();
+      Mola.alternar(bloco, sim);
+    });
+  }
+  ligarSimNao('temFilhos', $('#blocoFilhos'), filhos);
+  ligarSimNao('temOutros', $('#blocoOutros'), outros);
+  ligarSimNao('temSaude', $('#blocoSaude'), saude);
+  ligarSimNao('temRemedio', $('#blocoRemedio'), remedios);
+
+  // ---- Passos ----
+  const NOMES = { voce: 'Seus dados', conjuge: 'Cônjuge', filhos: 'Filhos', moradores: 'Quem mora no lar', saude: 'Saúde', remedios: 'Medicações', revisao: 'Confira e envie' };
+  const casado = () => escolhido('civil') === 'Casado(a)';
+  const ativos = () => ['voce'].concat(casado() ? ['conjuge'] : [], ['filhos', 'moradores', 'saude', 'remedios', 'revisao']);
+  let atual = 'voce';
+  const barra = Mola.criar(0, x => $('#barra').style.transform = 'scaleX(' + Math.max(0, Math.min(1, x)) + ')', { k: 200, c: 26 });
+
+  function mostrar(nome, direcao) {
+    const antes = $('[data-passo="' + atual + '"]'), depois = $('[data-passo="' + nome + '"]');
+    if (antes !== depois) antes.hidden = true;
+    depois.hidden = false;
+    atual = nome;
+    const lst = ativos(), i = lst.indexOf(nome);
+    if (nome === 'fim') {
+      $('#progresso').hidden = true; $('#navega').hidden = true; $('#intro').hidden = true;
+      Mola.surgir($('#check'));
+    } else {
+      $('#pLabel').textContent = 'Tópico ' + (i + 1) + ' de ' + lst.length;
+      $('#pNome').textContent = NOMES[nome];
+      barra.para((i + 1) / lst.length);
+      $('#voltar').style.visibility = i === 0 ? 'hidden' : '';
+      $('#seguir').textContent = nome === 'revisao' ? 'Enviar atualização' : 'Continuar →';
+      $('#onde').textContent = NOMES[nome];
+    }
+    // renumera os círculos conforme os tópicos ativos
+    lst.forEach((p, k) => { const n = $('[data-passo="' + p + '"] .passo-num'); if (n) n.textContent = k + 1; });
+    if (nome === 'revisao') montarRevisao();
+    if (nome === 'saude' || nome === 'remedios') atualizarPessoas();
+    if (nome === 'moradores' && !$('#qtd').value) $('#qtd').placeholder = 'Ex.: ' + sugestaoQtd();
+    if (direcao) Mola.entrar(depois, direcao);
+    const topo = $('#progresso').hidden ? 0 : $('#progresso').getBoundingClientRect().top + scrollY - 70;
+    if (scrollY > topo) window.scrollTo({ top: topo, behavior: 'auto' });
+  }
+  function sugestaoQtd() { return 1 + (casado() ? 1 : 0) + filhos.valores().filter(f => f.moraNoLar === 'Sim').length + (escolhido('temOutros') === 'Sim' ? outros.quantos() : 0); }
+
+  $('#voltar').onclick = () => { const lst = ativos(), i = lst.indexOf(atual); if (i > 0) mostrar(lst[i - 1], -1); };
+  $('#form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const passo = $('[data-passo="' + atual + '"]');
+    if (!validar(passo)) return;
+    salvar();
+    if (atual !== 'revisao') { const lst = ativos(); mostrar(lst[lst.indexOf(atual) + 1], 1); return; }
+    if ($('#site').value) return;
+    $('#erro').hidden = true;
+    const bt = $('#seguir'); bt.disabled = true; bt.textContent = 'Enviando…';
+    try {
+      await enviar(coletar());
+      try { localStorage.removeItem(CHAVE); } catch (_) {}
+      mostrar('fim', 1);
+    } catch (err) {
+      $('#erro').textContent = 'Não foi possível enviar: ' + err.message + ' Verifique a internet e tente de novo; suas respostas continuam salvas neste aparelho.';
+      $('#erro').hidden = false;
+    } finally { bt.disabled = false; if (atual === 'revisao') bt.textContent = 'Enviar atualização'; }
+  });
+
+  // ---- Dados ----
+  function coletar() {
+    const sim = n => escolhido(n) === 'Sim';
+    const d = App.distrito(distAtual()) || {};
+    return {
+      tipo: 'familia', distrito: +distAtual() || 0, distritoNome: d.nome || '', lider, liderNome,
+      responsavel: { nome: $('#rNome').value.trim().replace(/\s+/g, ' '), nascimento: $('#rNasc').value, estadoCivil: escolhido('civil'), telefone: $('#rTel').value.trim() },
+      conjuge: casado() ? { nome: $('#cNome').value.trim().replace(/\s+/g, ' '), nascimento: $('#cNasc').value } : null,
+      temFilhos: escolhido('temFilhos'), filhos: sim('temFilhos') ? filhos.valores() : [],
+      moradores: +$('#qtd').value || 0,
+      temOutros: escolhido('temOutros'), outros: sim('temOutros') ? outros.valores() : [],
+      temSaude: escolhido('temSaude'), saude: sim('temSaude') ? saude.valores() : [],
+      temMedicacao: escolhido('temRemedio'), medicacoes: sim('temRemedio') ? remedios.valores() : [],
+      consentimento: $('#ok').checked
+    };
+  }
+
+  function atualizarPessoas() {
+    const nomes = [$('#rNome').value, casado() ? $('#cNome').value : ''].concat(filhos.valores().map(f => f.nome), outros.valores().map(o => o.nome)).map(s => s.trim()).filter(Boolean);
+    $('#pessoas').innerHTML = Array.from(new Set(nomes)).map(n => '<option value="' + esc(n) + '">').join('');
+  }
+
+  function montarRevisao() {
+    const c = coletar();
+    const linha = (k, v) => '<dt>' + esc(k) + '</dt><dd>' + (v ? esc(v) : '—') + '</dd>';
+    const sec = (titulo, passo, corpo) => '<section><h3>' + titulo + ' <button type="button" class="btn texto" data-ir="' + passo + '" style="min-height:32px;padding:2px 6px;font-size:14px">Editar</button></h3><dl>' + corpo + '</dl></section>';
+    const d = App.distrito(c.distrito);
+    let h = sec('Seus dados', 'voce',
+      (d ? linha('Distrito', d.codigo + ' — ' + d.nome) : '') + linha('Nome', c.responsavel.nome) + linha('Nascimento', dataBR(c.responsavel.nascimento)) +
+      linha('Estado civil', c.responsavel.estadoCivil) + (c.responsavel.telefone ? linha('Telefone', c.responsavel.telefone) : ''));
+    if (c.conjuge) h += sec('Cônjuge', 'conjuge', linha('Nome', c.conjuge.nome) + linha('Nascimento', dataBR(c.conjuge.nascimento)));
+    h += sec('Filhos', 'filhos', c.filhos.length ? c.filhos.map((f, i) => linha('Filho ' + (i + 1), f.nome + ' · ' + dataBR(f.nascimento) + (f.moraNoLar === 'Não' ? ' · não mora no lar' : ''))).join('') : linha('Filhos', 'Não tem filhos'));
+    h += sec('Quem mora no lar', 'moradores', linha('Pessoas no lar', String(c.moradores)) +
+      (c.outros.length ? c.outros.map((o, i) => linha('Morador ' + (i + 1), o.nome + ' (' + o.relacao + ') · ' + dataBR(o.nascimento))).join('') : linha('Outros moradores', 'Ninguém além do cônjuge e filhos')));
+    h += sec('Saúde', 'saude', c.saude.length ? c.saude.map(s => linha(s.pessoa, s.condicao + '\n' + s.detalhes)).join('') : linha('Condições', 'Nenhuma'));
+    h += sec('Medicações', 'remedios', c.medicacoes.length ? c.medicacoes.map(m => linha(m.pessoa, m.medicamento + ' · ' + m.dosagem + '\n' + m.uso)).join('') : linha('Medicações', 'Nenhuma'));
+    $('#revisao').innerHTML = h;
+    $$('[data-ir]', $('#revisao')).forEach(b => b.onclick = () => mostrar(b.dataset.ir, -1));
+  }
+
+  // ---- Rascunho salvo no aparelho ----
+  const CHAVE = 'atualizacao-familiar-rascunho';
+  let timer;
+  function salvar() { clearTimeout(timer); timer = setTimeout(() => { try { localStorage.setItem(CHAVE, JSON.stringify(Object.assign(coletar(), { _passo: atual, _dist: distAtual() }))); } catch (_) {} }, 250); }
+  $('#form').addEventListener('input', salvar);
+  $('#form').addEventListener('change', salvar);
+
+  function marcar(nome, valor) { const i = $('input[name="' + nome + '"][value="' + valor + '"]'); if (i) i.checked = true; }
+  function preencherLista(ls, itens) { (itens || []).forEach(v => { const it = ls.adicionar(false); $$('[data-k]', it).forEach(inp => { if (v[inp.dataset.k] != null) inp.value = v[inp.dataset.k]; }); }); }
+  function restaurar() {
+    let r; try { r = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (_) { r = null; }
+    if (!r || !r.responsavel) return;
+    if (!distId && r._dist) $('#distrito').value = r._dist;
+    $('#rNome').value = r.responsavel.nome || ''; $('#rNasc').value = r.responsavel.nascimento || ''; $('#rTel').value = r.responsavel.telefone || '';
+    marcar('civil', r.responsavel.estadoCivil);
+    if (r.conjuge) { $('#cNome').value = r.conjuge.nome || ''; $('#cNasc').value = r.conjuge.nascimento || ''; }
+    marcar('temFilhos', r.temFilhos); marcar('temOutros', r.temOutros); marcar('temSaude', r.temSaude); marcar('temRemedio', r.temMedicacao);
+    if (r.moradores) $('#qtd').value = r.moradores;
+    preencherLista(filhos, r.filhos); preencherLista(outros, r.outros); preencherLista(saude, r.saude); preencherLista(remedios, r.medicacoes);
+    $('#blocoFilhos').hidden = r.temFilhos !== 'Sim'; $('#blocoOutros').hidden = r.temOutros !== 'Sim';
+    $('#blocoSaude').hidden = r.temSaude !== 'Sim'; $('#blocoRemedio').hidden = r.temMedicacao !== 'Sim';
+    $$('.item').forEach(it => { it.hidden = false; it.style.height = ''; it.style.opacity = ''; });
+    if (r._passo && ativos().includes(r._passo)) atual = r._passo === 'revisao' ? 'remedios' : r._passo;
+    App.aviso('Continuando de onde você parou');
+  }
+  restaurar();
+  Mola.atualizarBolas();
+  const inicio = atual; atual = 'voce'; mostrar(inicio, 0);
+})();
+</script>
+</body>
+</html>

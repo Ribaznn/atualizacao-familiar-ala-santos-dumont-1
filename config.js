@@ -1,0 +1,6 @@
+// Endereço do App da Web do Google Apps Script (termina em /exec).
+// Veja apps-script/COMO-INSTALAR.md. Enquanto estiver vazio, o site funciona
+// em "modo de teste": mostra o que seria enviado e não grava nada.
+window.CONFIG = {
+  url: ''
+};

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cadastro do líder — Atualização Familiar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="tema.css">
+<style>
+  .distritos { grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .distritos { grid-template-columns: 1fr 1fr; } }
+  .distritos label { --dc: var(--muted); }
+  .distritos .cod { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--dc); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar"><a class="btn voltar" href="index.html">← Início</a><span class="onde">Cadastro do líder de distrito</span></nav>
+  <img class="logo-igreja" src="img/logo-igreja.svg" alt="A Igreja de Jesus Cristo dos Santos dos Últimos Dias">
+  <p class="eyebrow" data-eb></p>
+  <h1>Cadastro do líder de distrito</h1>
+  <p class="sub">Preencha uma vez. No final você recebe o link para enviar às famílias do seu distrito.</p>
+  <p class="aviso teste" data-aviso-teste hidden><b>Modo de teste:</b> a planilha ainda não foi ligada. Nada é gravado.</p>
+
+  <div id="salvo" class="card destaque" hidden></div>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <h2>Seus dados</h2>
+      <p style="color:var(--muted);font-size:14px">Use o e-mail do Google (Gmail) que você usa no celular: é por ele que você vai abrir a planilha com as respostas do seu distrito.</p>
+      <div class="campo"><label for="nome">Nome completo</label>
+        <input id="nome" type="text" autocomplete="name" autocapitalize="words" data-obrig>
+        <span class="erro-msg">Escreva seu nome completo.</span></div>
+      <div class="campo"><label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" data-obrig>
+        <span class="erro-msg">Escreva um e-mail válido.</span></div>
+      <div class="campo"><label for="tel">WhatsApp <span class="opc">(opcional)</span></label>
+        <input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="(79) 9 0000-0000"></div>
+    </div>
+
+    <div class="card">
+      <h2>Distrito pelo qual você é responsável</h2>
+      <div class="campo" style="margin-top:12px"><div id="distritos" class="opcoes distritos" role="radiogroup" data-obrig></div>
+        <span class="erro-msg">Escolha o seu distrito.</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Seus assistentes</h2>
+      <p style="color:var(--muted);font-size:14px">Nome completo de cada assistente. O e-mail é opcional: se informar, o assistente também poderá ver as respostas depois que o acesso for liberado.</p>
+      <div id="assist" class="lista-itens"></div>
+      <button type="button" class="btn add" id="addAssist">+ Adicionar assistente</button>
+    </div>
+
+    <input class="hp" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="aviso erro" id="erro" hidden></p>
+    <button class="btn primary grande" id="enviar" type="submit">Cadastrar e gerar o link</button>
+  </form>
+</div>
+
+<script src="distritos.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const { $, esc, lista, validar, enviar, copiar, aviso } = App;
+  App.cabecalho();
+
+  $('#distritos').innerHTML = DISTRITOS.map(d =>
+    '<label style="--dc:' + d.cor + '"><input type="radio" name="distrito" value="' + d.id + '"><span class="bola"></span>' +
+    '<span><span class="cod">' + d.codigo + '</span> ' + esc(d.nome) + '</span></label>').join('');
+
+  const assist = lista({
+    caixa: $('#assist'), botao: $('#addAssist'), titulo: 'Assistente',
+    modelo: () =>
+      '<div class="campo"><label>Nome completo</label><input type="text" data-k="nome" autocapitalize="words" data-obrig><span class="erro-msg">Escreva o nome completo do assistente.</span></div>' +
+      '<div class="campo"><label>E-mail <span class="opc">(opcional)</span></label><input type="email" data-k="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>'
+  });
+  assist.garantirUm();
+
+  const token = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, b => (b % 36).toString(36)).join(''); };
+  const linkFamilia = (d, t, nome) => new URL('familia.html?d=' + d + '&l=' + t + '&n=' + encodeURIComponent(nome.split(/\s+/)[0]), location.href).href;
+
+  function mostrarResultado(c, animar) {
+    const d = App.distrito(c.distrito);
+    const msg = 'Olá! Sou ' + c.nome.split(/\s+/)[0] + ', líder do Distrito ' + d.codigo + ' — ' + d.nome + ' da ' + UNIDADE.ala + '.\n\n' +
+      'Estamos atualizando os dados das famílias da ala. Por favor, preencha este formulário (leva uns 10 minutos):\n' + c.link;
+    $('#salvo').innerHTML =
+      '<div class="feito" style="padding:6px 0 14px"><div class="check" id="check" aria-hidden="true">✓</div>' +
+      '<h2>Cadastro feito, ' + esc(c.nome.split(/\s+/)[0]) + '!</h2>' +
+      '<p style="color:var(--muted)">Distrito ' + d.codigo + ' — ' + esc(d.nome) + '</p></div>' +
+      '<div class="campo"><label for="lk">Link para as famílias do seu distrito</label>' +
+      '<div class="link-box"><input id="lk" type="text" readonly value="' + esc(c.link) + '"><button class="btn" id="cp" type="button">Copiar</button></div></div>' +
+      '<div class="acoes"><a class="btn whats grande" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Enviar pelo WhatsApp</a>' +
+      (navigator.share ? '<button class="btn grande" id="sh" type="button">Compartilhar…</button>' : '<button class="btn grande" id="cp2" type="button">Copiar mensagem</button>') + '</div>' +
+      '<p class="aviso" style="margin:16px 0 0">Você vai receber no e-mail <b>' + esc(c.email) + '</b> o acesso à planilha do seu distrito assim que ele for liberado. A cada família que responder, chega um aviso nesse e-mail.</p>' +
+      '<p style="margin:14px 0 0;text-align:center"><button class="btn texto" id="novo" type="button">Fazer outro cadastro</button></p>';
+    $('#form').hidden = true;
+    const box = $('#salvo');
+    box.hidden = true; Mola.abrir(box);
+    if (animar) Mola.surgir($('#check'));
+    $('#cp').onclick = () => copiar(c.link);
+    if ($('#cp2')) $('#cp2').onclick = () => copiar(msg);
+    if ($('#sh')) $('#sh').onclick = () => navigator.share({ title: 'Atualização Familiar', text: msg }).catch(() => {});
+    $('#novo').onclick = () => { localStorage.removeItem('lider-cadastro'); Mola.fechar(box, () => { $('#form').hidden = false; Mola.abrir($('#form')); window.scrollTo(0, 0); }); };
+    window.scrollTo({ top: 0, behavior: Mola.semMovimento() ? 'auto' : 'smooth' });
+  }
+
+  try { const s = JSON.parse(localStorage.getItem('lider-cadastro') || 'null'); if (s && s.link) mostrarResultado(s, false); } catch (e) {}
+
+  $('#form').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#erro').hidden = true;
+    if (!validar($('#form'))) return;
+    if ($('#site').value) return; // robô
+    const nome = $('#nome').value.trim().replace(/\s+/g, ' ');
+    const d = App.escolhido('distrito');
+    const t = token();
+    const dados = {
+      tipo: 'lider', token: t, nome, email: $('#email').value.trim().toLowerCase(), telefone: $('#tel').value.trim(),
+      distrito: +d, distritoNome: App.distrito(d).nome,
+      assistentes: assist.valores().filter(a => a.nome).map(a => ({ nome: a.nome.replace(/\s+/g, ' '), email: (a.email || '').toLowerCase() }))
+    };
+    dados.link = linkFamilia(d, t, nome);
+    const bt = $('#enviar'); bt.disabled = true; bt.textContent = 'Enviando…';
+    try {
+      await enviar(dados);
+      const salvo = { nome, email: dados.email, distrito: dados.distrito, link: dados.link };
+      try { localStorage.setItem('lider-cadastro', JSON.stringify(salvo)); } catch (_) {}
+      mostrarResultado(salvo, true);
+    } catch (err) {
+      $('#erro').textContent = 'Não foi possível enviar: ' + err.message + ' Verifique a internet e tente de novo.';
+      $('#erro').hidden = false;
+    } finally { bt.disabled = false; bt.textContent = 'Cadastrar e gerar o link'; }
+  });
+})();
+</script>
+</body>
+</html>
