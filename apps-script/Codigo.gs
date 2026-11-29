@@ -29,7 +29,6 @@ function preparar() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   PropertiesService.getScriptProperties().setProperty('MESTRE_ID', ss.getId());
   const l = aba_(ss, ABA_LIDERES, CAB_LIDERES);
-  l.getRange(2, CAB_LIDERES.indexOf('Aprovado') + 1, l.getMaxRows() - 1, 1).insertCheckboxes();
   aba_(ss, ABA_RESPOSTAS, CAB_RESPOSTAS);
   const sobra = ss.getSheetByName('Página1') || ss.getSheetByName('Sheet1');
   if (sobra && ss.getSheets().length > 2) ss.deleteSheet(sobra);
@@ -64,12 +63,10 @@ function salvarLider_(d) {
   const assist = (d.assistentes || []).slice(0, 10).map(a => ({ nome: txt_(a.nome, 120), email: txt_(a.email, 120).toLowerCase() })).filter(a => a.nome);
   const ss = mestre_();
   const l = aba_(ss, ABA_LIDERES, CAB_LIDERES);
-  l.appendRow([new Date(), rotDist_(dist), nome, email, txt_(d.telefone, 40),
+  const lin = gravar_(l, [new Date(), rotDist_(dist), nome, email, txt_(d.telefone, 40),
     assist.map(a => a.nome).join('\n'), assist.map(a => a.email).filter(Boolean).join('\n'),
     txt_(d.token, 20), txt_(d.link, 300), false, '', '']);
-  const lin = l.getLastRow();
   l.getRange(lin, CAB_LIDERES.indexOf('Aprovado') + 1).insertCheckboxes();
-  l.getRange(lin, 1, 1, CAB_LIDERES.length).setWrap(true).setVerticalAlignment('top');
 
   const dono = Session.getEffectiveUser().getEmail();
   if (dono) MailApp.sendEmail({
@@ -85,7 +82,7 @@ function salvarLider_(d) {
 function liberarAcessos() {
   const ss = mestre_();
   const l = aba_(ss, ABA_LIDERES, CAB_LIDERES);
-  const n = l.getLastRow() - 1;
+  const n = ultimaLinha_(l) - 1;
   if (n < 1) { SpreadsheetApp.getActive().toast('Nenhum líder cadastrado ainda.'); return; }
   const dados = l.getRange(2, 1, n, CAB_LIDERES.length).getValues();
   const c = nome => CAB_LIDERES.indexOf(nome);
@@ -143,7 +140,7 @@ function salvarFamilia_(d) {
 
   // Aviso por e-mail aos líderes aprovados do distrito (sem dados pessoais no e-mail)
   const l = aba_(ss, ABA_LIDERES, CAB_LIDERES);
-  const n = l.getLastRow() - 1;
+  const n = ultimaLinha_(l) - 1;
   if (n < 1) return;
   const c = nome => CAB_LIDERES.indexOf(nome);
   const para = l.getRange(2, 1, n, CAB_LIDERES.length).getValues()
@@ -189,9 +186,34 @@ function aba_(ss, nome, cab) {
   return sh;
 }
 
+// Última linha preenchida olhando só a coluna A (caixas de seleção vazias não contam)
+function ultimaLinha_(sh) {
+  const n = sh.getLastRow();
+  if (n < 2) return n;
+  const col = sh.getRange(1, 1, n, 1).getValues();
+  for (let i = col.length - 1; i >= 0; i--) if (col[i][0] !== '' && col[i][0] !== null) return i + 1;
+  return 1;
+}
+
 function gravar_(sh, linha) {
-  sh.appendRow(linha);
-  sh.getRange(sh.getLastRow(), 1, 1, linha.length).setWrap(true).setVerticalAlignment('top');
+  const lin = ultimaLinha_(sh) + 1;
+  if (lin > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 100);
+  sh.getRange(lin, 1, 1, linha.length).setValues([linha]).setWrap(true).setVerticalAlignment('top');
+  return lin;
+}
+
+// Uso único: tira as linhas vazias que ficaram entre o cabeçalho e os cadastros.
+function arrumarLinhasVazias() {
+  [ABA_LIDERES, ABA_RESPOSTAS].forEach(nome => {
+    const sh = mestre_().getSheetByName(nome); if (!sh) return;
+    const v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+    let fim = -1;
+    for (let i = v.length - 1; i >= 0; i--) {
+      const vazia = i >= 1 && (v[i][0] === '' || v[i][0] === null);
+      if (vazia && fim < 0) fim = i;
+      if (!vazia && fim >= 0) { sh.deleteRows(i + 2, fim - i); fim = -1; }
+    }
+  });
 }
 
 function distrito_(v) { const n = Number(v); return NOMES_DISTRITOS[n] ? n : 0; }
